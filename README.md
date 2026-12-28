@@ -23,3 +23,7 @@ python test_projects.py -v
 The build regenerates the dashboard data and Power BI project. The tests cover the timing calculations, agreement with the embedded model data, duplicate handling, control totals and point-in-time queue logic. Open `imola/Imola.pbip` in Power BI Desktop and refresh to explore the native report.
 
 The race study uses [public Jolpica timing data](https://api.jolpi.ca/ergast/f1/2024/7/laps/). Both banking examples use deterministic synthetic data. These projects were developed with AI assistance. No employer data, customer records or internal business rules are included.
+
+## Daily projects
+
+- 2026-12-28 · [ATM cash planning in Python](2026-12-28-atm-cash.py) — Across 504 synthetic ATM-days, weekday targets cut unmet demand from 7.16% to 0.93% and reduced average closing cash from R12,136 to R7,673. Includes five tests. Built with AI assistance.
