@@ -1,0 +1,25 @@
+# Brandon Kruger · Data analysis portfolio
+
+[Interactive portfolio](https://onbrandza.github.io/) · [LinkedIn](https://www.linkedin.com/in/brandon-kruger-203081198/)
+
+I work with Python, SQL, Power BI and Excel. These three independent studies show how I approach questions about performance, data quality and operational priorities.
+
+| Study | Result | Technical focus |
+| --- | --- | --- |
+| [The chase at Imola](https://onbrandza.github.io/#imola) | Norris closed 6.817 seconds in 20 laps. | Python API ingestion, Power Query, DAX filter context |
+| [Balancing the books](https://onbrandza.github.io/#payments) | 70 of 1,500 payment references need review. | pandas, duplicate handling, control totals |
+| [Fraud review queues](https://onbrandza.github.io/#reviews) | The queue with the most urgent cases differs from the one with the highest overdue rate. | SQLite, window functions, historical state reconstruction |
+
+## Run locally
+
+[Download the complete source and Power BI report](Projects.zip) and extract the archive. Open `index.html` in a browser. The charts work offline. To reproduce the analysis, use Python 3.11 or newer with SQLite 3.38 or newer and run the following in this directory.
+
+```sh
+python -m pip install -r requirements.txt
+python build.py
+python test_projects.py -v
+```
+
+The build regenerates the dashboard data and Power BI project. The tests cover the timing calculations, agreement with the embedded model data, duplicate handling, control totals and point-in-time queue logic. Open `imola/Imola.pbip` in Power BI Desktop and refresh to explore the native report.
+
+The race study uses [public Jolpica timing data](https://api.jolpi.ca/ergast/f1/2024/7/laps/). Both banking examples use deterministic synthetic data. These projects were developed with AI assistance. No employer data, customer records or internal business rules are included.
