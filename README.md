@@ -10,6 +10,8 @@ I work with Python, SQL, Power BI and Excel. These three independent studies sho
 | [Balancing the books](https://onbrandza.github.io/#payments) | 70 of 1,500 payment references need review. | pandas, duplicate handling, control totals |
 | [Fraud review queues](https://onbrandza.github.io/#reviews) | The queue with the most urgent cases differs from the one with the highest overdue rate. | SQLite, window functions, historical state reconstruction |
 
+**All three studies in one offline file** · [View HTML](https://onbrandza.github.io/portfolio.html) · [Download HTML](https://github.com/OnBrandZA/OnBrandZA.github.io/raw/refs/heads/main/portfolio.html)
+
 ## Run locally
 
 [Download the complete source and Power BI report](Projects.zip) and extract the archive. Open `index.html` in a browser. The charts work offline. To reproduce the analysis, use Python 3.11 or newer with SQLite 3.38 or newer and run the following in this directory.
@@ -26,4 +28,4 @@ The race study uses [public Jolpica timing data](https://api.jolpi.ca/ergast/f1/
 
 ## Daily projects
 
-- 2026-12-28 · [ATM cash planning in Python](2026-12-28-atm-cash.py) — Across 504 synthetic ATM-days, weekday targets cut unmet demand from 7.16% to 0.93% and reduced average closing cash from R12,136 to R7,673. Includes five tests. Built with AI assistance.
+- 2026-12-28 · [ATM cash planning in Python](2026-12-28-atm-cash.py) — Across 504 synthetic ATM-days, weekday targets cut unmet demand from 7.16% to 0.93% and reduced average closing cash from R12,136 to R7,673. Includes five tests. Built with AI assistance. [View HTML](https://onbrandza.github.io/2026-12-28-atm-cash.html) · [Download HTML](https://github.com/OnBrandZA/OnBrandZA.github.io/raw/refs/heads/main/2026-12-28-atm-cash.html)
