@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Brandon Kruger, data analyst. Explore race timing, payment reconciliation and review queues in Python, SQL and Power BI.">
+<title>Brandon Kruger · Data analyst</title>
+<style>*{box-sizing:border-box}
+:root{--ink:#112436;--red:#c23727;--line:#d2d9db;--muted:#4f6371;--mono:Consolas,'Courier New',monospace}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fbfbf8;color:var(--ink);font:16px/1.55 'Segoe UI',Arial,sans-serif}
+.frame{width:min(1180px,89%);margin:auto}
+a{color:inherit;text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:5px}
+header,footer{border-bottom:1px solid var(--line)}
+.nav,.bar,.headline,.rule,footer .frame,.slider,.foot{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.nav{height:75px;font-size:14px;font-weight:600}
+.logo{display:flex;align-items:center;gap:11px;font-size:16px}
+.logo b{background:var(--ink);color:white;letter-spacing:-1px;font-weight:900;line-height:36px;text-align:center;width:36px;border-radius:50%}
+nav,.links,.stack{display:flex;gap:clamp(16px,3vw,38px);align-items:center;flex-wrap:wrap}
+.intro,article{display:grid;grid-template-columns:1fr 1.36fr;gap:7%;align-items:center}
+.intro{grid-template-columns:1.55fr 1fr;padding:72px 0 65px}
+.eyebrow,.bar,.rule span,.stack,.foot,th,.slider,#examples{font:600 12px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.eyebrow{display:flex;align-items:center;gap:11px;color:var(--muted)}
+.eyebrow strong{color:var(--red);border-right:1px solid var(--line);padding-right:13px}
+i{width:8px;height:8px;border-radius:50%;background:var(--red)}
+h1,h2,h3,.subtitle,p{margin:0}
+h1{font-size:clamp(43px,5.8vw,85px);letter-spacing:-.068em;line-height:1.12;margin:12px 0;font-weight:700}
+h1 span{color:var(--red)}
+.subtitle{font-size:clamp(18px,1.8vw,26px);letter-spacing:-.035em}
+.bio{font-size:18px;color:var(--muted)}
+.stack{color:var(--ink);margin-top:19px;letter-spacing:.02em}
+.rule{border-bottom:2px solid var(--ink);padding-bottom:12px}
+h2{font-size:18px;letter-spacing:-.035em}
+article{padding:44px 0;border-bottom:1px solid var(--line)}
+h3{font-size:clamp(28px,3vw,43px);line-height:1.1;letter-spacing:-.055em;margin:16px 0}
+.copy p{margin-bottom:14px}
+.note,small{color:var(--muted);font-size:14px}
+.links{font-size:14px;gap:10px 19px;color:#a93323;font-weight:600;margin-top:24px}
+.panel{border-radius:17px;padding:clamp(18px,2.2vw,31px);min-width:0}
+.race{background:var(--ink);color:#fcfcf7;--muted:#b3c6d2;--bright:#ff795f}
+.switch{display:flex;background:#ffffff14;padding:3px;border-radius:8px}
+button{border:0;background:transparent;color:inherit;cursor:pointer;font:600 13px 'Segoe UI',sans-serif;padding:7px 12px;border-radius:6px}
+button:hover{box-shadow:inset 0 0 0 1px currentColor}
+button[aria-pressed=true]{background:#fff;color:var(--ink)}
+.headline{margin:20px 0 10px;align-items:end}
+output{display:block;font-size:clamp(32px,3.6vw,51px);font-weight:600;line-height:1.12;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.split{text-align:right}
+.split b{display:block;font-size:19px;margin-top:3px}
+.race b{color:var(--bright)}
+svg{display:block;width:100%;margin:16px 0 9px;overflow:visible}
+.slider span{white-space:nowrap;min-width:55px}
+input{width:100%;accent-color:var(--bright);cursor:pointer}
+.foot{margin-top:17px;font-size:10px;color:var(--muted);font-weight:400}
+.pale{border:1px solid var(--line);background:#f0f4f3}
+.tag{font-size:10px;color:var(--muted)}
+#categories{margin:20px 0 15px}
+#categories button{display:grid;grid-template-columns:136px 1fr 32px;align-items:center;width:100%;padding:9px;text-align:left;gap:9px;font-weight:500}
+#categories b{text-align:right}
+#categories span{display:block;background:#d6dfdf;height:9px;border-radius:3px}
+#categories em{display:block;background:#25776f;height:100%;border-radius:3px}
+#categories [aria-pressed=true] em{background:var(--red)}
+#examples{font-size:11px;line-height:1.8;letter-spacing:.02em}
+.select{margin:24px 0 14px}
+.select .switch{background:#dae3e3}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:11px 5px;border-bottom:1px solid #c6d1d4}
+th{font-size:11px;color:var(--muted)}
+th:first-child,td:first-child{text-align:left}
+tr:first-child td{color:#10645d;font-weight:700}
+#first{margin-top:16px;font-weight:600}
+footer .frame{padding:25px 0 38px;font-size:13px;flex-wrap:wrap}
+@media(max-width:850px){
+.intro,article{grid-template-columns:1fr;gap:27px;padding:38px 0}
+.frame{width:min(90%,650px)}h1{font-size:clamp(39px,10vw,70px)}
+.bio{font-size:16px}.links{margin-top:17px}.nav{height:65px}}
+@media(max-width:500px){
+nav a:first-child{display:none}.nav,.logo{font-size:13px}.logo{gap:6px}
+.logo b{width:30px;line-height:30px}.panel{padding:16px}.bar,.slider{font-size:10px}
+button{padding:6px 8px;font-size:12px}.split b{font-size:16px}
+small,.pale table{font-size:12px}th{font-size:9px;letter-spacing:0}td,th{padding:10px 2px}
+.foot,.tag{font-size:9px;letter-spacing:0}.stack{font-size:11px}
+#categories button{grid-template-columns:108px 1fr 21px}.select{gap:4px}
+footer span{order:3;width:100%}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+dialog{background:#fbfbf8;width:min(760px,92vw);max-height:86vh;border:0;border-radius:15px;color:inherit;padding:0 5% 32px}
+dialog::backdrop{background:#112436aa}
+dialog .bar{position:sticky;top:0;background:#fbfbf8;border-bottom:1px solid var(--line);padding:16px 0;z-index:2}
+dialog button{background:var(--ink);color:white}
+dialog p{margin:12px 0}
+dialog h3{font-size:29px}
+dialog h4{margin:21px 0 8px}
+dialog a{color:var(--red);text-decoration:underline}
+#document{margin:24px 0}
+pre{font:14px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;margin:0;background:#ebf1f2;padding:6px 10px}
+</style>
+
+
+
+</head>
+<body>
+<header><div class="frame nav">
+<a class="logo" href="#top" aria-label="Brandon Kruger home"><b>BK</b> Brandon Kruger</a>
+<nav><a href="#projects">Projects</a><a href="https://github.com/OnBrandZA">GitHub ↗</a><a href="https://www.linkedin.com/in/brandon-kruger-203081198/">LinkedIn ↗</a></nav>
+</div></header>
+<main class="frame" id="top">
+<section class="intro">
+<div><div class="eyebrow"><i></i> Johannesburg, South Africa</div>
+<h1>Brandon Kruger<span>.</span></h1>
+<p class="subtitle">Data analyst &nbsp;/&nbsp; Business intelligence</p></div>
+<div class="bio"><p>I automate recurring reports, investigate discrepancies and build dashboards. I’m especially interested in banking operations and motorsport.</p>
+<div class="stack">Python &nbsp; · &nbsp; SQL &nbsp; · &nbsp; Power BI &nbsp; · &nbsp; Excel</div></div>
+</section>
+<div class="rule" id="projects"><h2>Selected projects</h2><span>01 — 03</span></div>
+<article id="imola">
+<div class="copy"><div class="eyebrow"><strong>01</strong> Power BI &nbsp; / &nbsp; Python</div>
+<h3>The chase at Imola</h3>
+<p>How close did Lando Norris come to catching Max Verstappen at the 2024 Emilia Romagna Grand Prix?</p>
+<p>Norris was faster on <b>17 of the last 20 laps</b>. He gained 6.817 seconds, but Verstappen still crossed the line 0.725 seconds ahead.</p>
+<p class="note">Move the slider to compare lap times. The final 20 laps start with the 7.542-second gap recorded at the end of lap 43.</p>
+<div class="links"><a href="https://onbrandza.github.io/imola/README.md">Case study ↗</a><a href="https://onbrandza.github.io/imola/Imola.SemanticModel/model.bim">Power Query &amp; DAX ↗</a><a href="https://onbrandza.github.io/imola/pace.py">Python ↗</a></div></div>
+<div class="panel race">
+<div class="bar"><span>IMOLA &nbsp; / &nbsp; 2024</span><div class="switch" id="window"><button aria-pressed="true" data-n="43">Final 20</button><button aria-pressed="false" data-n="1">Full race</button></div></div>
+<div class="headline"><div><small>Gap to Verstappen</small><output id="gap" for="lap"></output></div><div class="split"><small id="timing"></small><b id="gain"></b></div></div>
+<svg id="plot" viewBox="0 0 560 190" role="img" aria-label="Gap from Norris to Verstappen in seconds by lap"></svg>
+<label class="slider"><span id="laplabel">Lap 63</span><input id="lap" type="range" min="43" max="63" value="63" aria-label="Inspect race lap"></label>
+<div class="foot"><span>Timing data · <a href="https://api.jolpi.ca/ergast/f1/2024/7/laps/">Jolpica F1 ↗</a></span><span>Seconds behind</span></div>
+</div></article>
+<article id="payments">
+<div class="copy"><div class="eyebrow"><strong>02</strong> Python &nbsp; / &nbsp; pandas</div>
+<h3>Balancing the books</h3>
+<p>Which payments still need a human check before the daily close?</p>
+<p>Of 1,500 references, <b>70 need review</b>. Eight appear more than once. Separating those first prevents a join from multiplying amounts.</p>
+<p class="note">The pipeline standardises references, matches payments in cents and checks both totals against the original feeds.</p>
+<div class="links"><a href="https://onbrandza.github.io/reconciliation/README.md">Case study ↗</a><a href="https://onbrandza.github.io/reconciliation/close.py">Python ↗</a></div></div>
+<div class="panel pale"><div class="bar"><span>Payment exceptions</span><span class="tag">Synthetic data</span></div>
+<div class="headline"><div><small>Matched references</small><output id="matched"></output></div><div class="split"><small>Bank less journal</small><b id="net"></b></div></div>
+<div id="categories"></div><div id="examples" aria-live="polite"></div>
+</div></article>
+<article id="reviews">
+<div class="copy"><div class="eyebrow"><strong>03</strong> SQL &nbsp; / &nbsp; SQLite</div>
+<h3>Which queue comes first?</h3>
+<p>A fraud review team has 900 cases moving between statuses. Where should it focus at each morning handover?</p>
+<p>On day three, Branch has the highest overdue rate. <b>Card takes priority</b> because it has two overdue high-priority cases. Branch has none.</p>
+<p class="note">The query ranks events at each cutoff, including reopened cases. Overdue means more than four hours for high priority or 24 for normal.</p>
+<div class="links"><a href="https://onbrandza.github.io/alerts/README.md">Case study ↗</a><a href="https://onbrandza.github.io/alerts/queue.sql">SQL ↗</a><a href="https://onbrandza.github.io/alerts/review.py">Sample data generator ↗</a></div></div>
+<div class="panel pale"><div class="bar"><span>Review queue</span><span class="tag">Synthetic data</span></div>
+<div class="bar select"><span>08:00 snapshot</span><div id="day" class="switch"><button data-n="24" aria-pressed="false">Day 1</button><button data-n="48" aria-pressed="false">Day 2</button><button data-n="72" aria-pressed="true">Day 3</button></div></div>
+<table><thead><tr><th>Channel</th><th>Open</th><th>Overdue</th><th>Rate</th><th>High*</th></tr></thead><tbody id="queue"></tbody></table>
+<p id="first" aria-live="polite"></p><small>* High-priority cases already overdue. Ties use total overdue cases.</small>
+</div></article>
+</main>
+<dialog aria-labelledby="docname"><div class="bar"><span id="docname"></span><button id="dismiss">Close ×</button></div><div id="document"></div><a id="download" download>Download source ↓</a></dialog>
+<footer><div class="frame"><b>Brandon Kruger</b><span>Independent projects · Built with AI assistance</span><a href="https://onbrandza.github.io/Projects.zip">Download all projects ↓</a></div></footer>
+<script>const data = {
+  "race": [
+    {
+      "lap": 1,
+      "ver": 82881,
+      "nor": 83764,
+      "gap": 883
+    },
+    {
+      "lap": 2,
+      "ver": 80596,
+      "nor": 80673,
+      "gap": 960
+    },
+    {
+      "lap": 3,
+      "ver": 80872,
+      "nor": 80884,
+      "gap": 972
+    },
+    {
+      "lap": 4,
+      "ver": 80671,
+      "nor": 81205,
+      "gap": 1506
+    },
+    {
+      "lap": 5,
+      "ver": 80734,
+      "nor": 81046,
+      "gap": 1818
+    },
+    {
+      "lap": 6,
+      "ver": 80868,
+      "nor": 80909,
+      "gap": 1859
+    },
+    {
+      "lap": 7,
+      "ver": 80868,
+      "nor": 80923,
+      "gap": 1914
+    },
+    {
+      "lap": 8,
+      "ver": 80762,
+      "nor": 80997,
+      "gap": 2149
+    },
+    {
+      "lap": 9,
+      "ver": 80543,
+      "nor": 81052,
+      "gap": 2658
+    },
+    {
+      "lap": 10,
+      "ver": 81093,
+      "nor": 81272,
+      "gap": 2837
+    },
+    {
+      "lap": 11,
+      "ver": 80885,
+      "nor": 81201,
+      "gap": 3153
+    },
+    {
+      "lap": 12,
+      "ver": 81287,
+      "nor": 81438,
+      "gap": 3304
+    },
+    {
+      "lap": 13,
+      "ver": 81073,
+      "nor": 81735,
+      "gap": 3966
+    },
+    {
+      "lap": 14,
+      "ver": 80982,
+      "nor": 81716,
+      "gap": 4700
+    },
+    {
+      "lap": 15,
+      "ver": 81323,
+      "nor": 81666,
+      "gap": 5043
+    },
+    {
+      "lap": 16,
+      "ver": 81362,
+      "nor": 81523,
+      "gap": 5204
+    },
+    {
+      "lap": 17,
+      "ver": 81328,
+      "nor": 81565,
+      "gap": 5441
+    },
+    {
+      "lap": 18,
+      "ver": 81411,
+      "nor": 81617,
+      "gap": 5647
+    },
+    {
+      "lap": 19,
+      "ver": 81517,
+      "nor": 81793,
+      "gap": 5923
+    },
+    {
+      "lap": 20,
+      "ver": 81550,
+      "nor": 81883,
+      "gap": 6256
+    },
+    {
+      "lap": 21,
+      "ver": 81608,
+      "nor": 81855,
+      "gap": 6503
+    },
+    {
+      "lap": 22,
+      "ver": 81763,
+      "nor": 86107,
+      "gap": 10847
+    },
+    {
+      "lap": 23,
+      "ver": 81988,
+      "nor": 104693,
+      "gap": 33552
+    },
+    {
+      "lap": 24,
+      "ver": 86212,
+      "nor": 80468,
+      "gap": 27808
+    },
+    {
+      "lap": 25,
+      "ver": 103602,
+      "nor": 80977,
+      "gap": 5183
+    },
+    {
+      "lap": 26,
+      "ver": 80482,
+      "nor": 80899,
+      "gap": 5600
+    },
+    {
+      "lap": 27,
+      "ver": 80943,
+      "nor": 81029,
+      "gap": 5686
+    },
+    {
+      "lap": 28,
+      "ver": 80709,
+      "nor": 81077,
+      "gap": 6054
+    },
+    {
+      "lap": 29,
+      "ver": 80615,
+      "nor": 80933,
+      "gap": 6372
+    },
+    {
+      "lap": 30,
+      "ver": 80571,
+      "nor": 80720,
+      "gap": 6521
+    },
+    {
+      "lap": 31,
+      "ver": 80545,
+      "nor": 80628,
+      "gap": 6604
+    },
+    {
+      "lap": 32,
+      "ver": 80713,
+      "nor": 80923,
+      "gap": 6814
+    },
+    {
+      "lap": 33,
+      "ver": 81141,
+      "nor": 80764,
+      "gap": 6437
+    },
+    {
+      "lap": 34,
+      "ver": 80760,
+      "nor": 80776,
+      "gap": 6453
+    },
+    {
+      "lap": 35,
+      "ver": 80800,
+      "nor": 80687,
+      "gap": 6340
+    },
+    {
+      "lap": 36,
+      "ver": 80704,
+      "nor": 80656,
+      "gap": 6292
+    },
+    {
+      "lap": 37,
+      "ver": 80484,
+      "nor": 80714,
+      "gap": 6522
+    },
+    {
+      "lap": 38,
+      "ver": 80366,
+      "nor": 80458,
+      "gap": 6614
+    },
+    {
+      "lap": 39,
+      "ver": 80547,
+      "nor": 80591,
+      "gap": 6658
+    },
+    {
+      "lap": 40,
+      "ver": 80645,
+      "nor": 81025,
+      "gap": 7038
+    },
+    {
+      "lap": 41,
+      "ver": 80675,
+      "nor": 81102,
+      "gap": 7465
+    },
+    {
+      "lap": 42,
+      "ver": 80832,
+      "nor": 80828,
+      "gap": 7461
+    },
+    {
+      "lap": 43,
+      "ver": 80757,
+      "nor": 80838,
+      "gap": 7542
+    },
+    {
+      "lap": 44,
+      "ver": 80834,
+      "nor": 80708,
+      "gap": 7416
+    },
+    {
+      "lap": 45,
+      "ver": 81364,
+      "nor": 80339,
+      "gap": 6391
+    },
+    {
+      "lap": 46,
+      "ver": 80700,
+      "nor": 80546,
+      "gap": 6237
+    },
+    {
+      "lap": 47,
+      "ver": 80909,
+      "nor": 80816,
+      "gap": 6144
+    },
+    {
+      "lap": 48,
+      "ver": 80923,
+      "nor": 80803,
+      "gap": 6024
+    },
+    {
+      "lap": 49,
+      "ver": 80823,
+      "nor": 80485,
+      "gap": 5686
+    },
+    {
+      "lap": 50,
+      "ver": 80817,
+      "nor": 80039,
+      "gap": 4908
+    },
+    {
+      "lap": 51,
+      "ver": 80736,
+      "nor": 80367,
+      "gap": 4539
+    },
+    {
+      "lap": 52,
+      "ver": 80556,
+      "nor": 80582,
+      "gap": 4565
+    },
+    {
+      "lap": 53,
+      "ver": 80638,
+      "nor": 80141,
+      "gap": 4068
+    },
+    {
+      "lap": 54,
+      "ver": 80918,
+      "nor": 79994,
+      "gap": 3144
+    },
+    {
+      "lap": 55,
+      "ver": 80962,
+      "nor": 80182,
+      "gap": 2364
+    },
+    {
+      "lap": 56,
+      "ver": 80490,
+      "nor": 80168,
+      "gap": 2042
+    },
+    {
+      "lap": 57,
+      "ver": 80511,
+      "nor": 80105,
+      "gap": 1636
+    },
+    {
+      "lap": 58,
+      "ver": 80513,
+      "nor": 80555,
+      "gap": 1678
+    },
+    {
+      "lap": 59,
+      "ver": 80367,
+      "nor": 80489,
+      "gap": 1800
+    },
+    {
+      "lap": 60,
+      "ver": 80637,
+      "nor": 80239,
+      "gap": 1402
+    },
+    {
+      "lap": 61,
+      "ver": 80698,
+      "nor": 80502,
+      "gap": 1206
+    },
+    {
+      "lap": 62,
+      "ver": 80753,
+      "nor": 80564,
+      "gap": 1017
+    },
+    {
+      "lap": 63,
+      "ver": 81035,
+      "nor": 80743,
+      "gap": 725
+    }
+  ],
+  "alerts": {
+    "24": [
+      {
+        "channel": "Card",
+        "pending": 67,
+        "overdue": 3,
+        "high_overdue": 3,
+        "oldest_hours": 17.2,
+        "overdue_pct": 4.5,
+        "review_order": 1
+      },
+      {
+        "channel": "Branch",
+        "pending": 15,
+        "overdue": 1,
+        "high_overdue": 1,
+        "oldest_hours": 17.9,
+        "overdue_pct": 6.7,
+        "review_order": 2
+      },
+      {
+        "channel": "Mobile",
+        "pending": 55,
+        "overdue": 1,
+        "high_overdue": 1,
+        "oldest_hours": 23.4,
+        "overdue_pct": 1.8,
+        "review_order": 2
+      }
+    ],
+    "48": [
+      {
+        "channel": "Mobile",
+        "pending": 65,
+        "overdue": 6,
+        "high_overdue": 3,
+        "oldest_hours": 26.6,
+        "overdue_pct": 9.2,
+        "review_order": 1
+      },
+      {
+        "channel": "Card",
+        "pending": 45,
+        "overdue": 3,
+        "high_overdue": 3,
+        "oldest_hours": 20.6,
+        "overdue_pct": 6.7,
+        "review_order": 2
+      },
+      {
+        "channel": "Branch",
+        "pending": 19,
+        "overdue": 0,
+        "high_overdue": 0,
+        "oldest_hours": 20.0,
+        "overdue_pct": 0.0,
+        "review_order": 3
+      }
+    ],
+    "72": [
+      {
+        "channel": "Card",
+        "pending": 68,
+        "overdue": 2,
+        "high_overdue": 2,
+        "oldest_hours": 23.5,
+        "overdue_pct": 2.9,
+        "review_order": 1
+      },
+      {
+        "channel": "Mobile",
+        "pending": 64,
+        "overdue": 2,
+        "high_overdue": 1,
+        "oldest_hours": 26.3,
+        "overdue_pct": 3.1,
+        "review_order": 2
+      },
+      {
+        "channel": "Branch",
+        "pending": 19,
+        "overdue": 1,
+        "high_overdue": 0,
+        "oldest_hours": 24.5,
+        "overdue_pct": 5.3,
+        "review_order": 3
+      }
+    ]
+  },
+  "close": [
+    {
+      "status": "Matched",
+      "count": 1430,
+      "journal": 71988306,
+      "bank": 71988306,
+      "examples": [
+        "TX00001",
+        "TX00002",
+        "TX00003"
+      ]
+    },
+    {
+      "status": "Amount mismatch",
+      "count": 31,
+      "journal": 1555787,
+      "bank": 1571287,
+      "examples": [
+        "TX00047",
+        "TX00094",
+        "TX00141"
+      ]
+    },
+    {
+      "status": "Journal only",
+      "count": 18,
+      "journal": 902097,
+      "bank": 0,
+      "examples": [
+        "TX00079",
+        "TX00158",
+        "TX00237"
+      ]
+    },
+    {
+      "status": "Bank only",
+      "count": 13,
+      "journal": 0,
+      "bank": 625285,
+      "examples": [
+        "TX00113",
+        "TX00226",
+        "TX00339"
+      ]
+    },
+    {
+      "status": "Duplicate key",
+      "count": 8,
+      "journal": 452655,
+      "bank": 905310,
+      "examples": [
+        "TX00173",
+        "TX00346",
+        "TX00519"
+      ]
+    }
+  ]
+};
+</script>
+<script>const sources = {
+  "imola/README.md": "# The chase at Imola\n\n**Norris gained 6.817 seconds in the last 20 laps.** He was faster on 17 of them. The gap fell from 7.542 seconds at the end of lap 43 to 0.725 at the finish. A single fastest lap would tell us very little about that sustained change.\n\n## How to explore the report\n\nOpen [Imola.pbip](Imola.pbip) in Power BI Desktop with both adjacent folders intact and choose Refresh. The Power Query table contains the 63 paired observations, so refresh requires no internet connection. Select **Final 20** in the phase slicer. Check for 0.725 seconds at the line, 6.817 seconds gained and 17 faster laps. Clear the slicer to see both pace traces for the whole race.\n\nThe [semantic model](Imola.SemanticModel/model.bim) contains one row per lap and five DAX measures. The line chart uses a running difference. The measure captures the last visible lap before clearing the phase filter, preserving the time the drivers carried into the selected period. In contrast, time gained sums only the selected laps. Positive gain means Norris was faster.\n\n## Sources and checks\n\n[Verstappen lap times](https://api.jolpi.ca/ergast/f1/2024/7/drivers/max_verstappen/laps/?limit=100) and [Norris lap times](https://api.jolpi.ca/ergast/f1/2024/7/drivers/norris/laps/?limit=100) come from the Jolpica F1 API for the 2024 Emilia Romagna Grand Prix. [API documentation](https://github.com/jolpica/jolpica-f1/blob/main/docs/endpoints/laps.md) describes the records. The snapshot stores elapsed milliseconds by driver in lap order.\n\nRun `python imola/pace.py` from the repository root to reproduce the result. Add `--fetch` to update both source series, then run `python build.py`. The importer rejects missing, repeated or out-of-order laps. The test suite compares every embedded Power Query row to the timing snapshot.\n\nBoth drivers finished on the same lap. This method needs adjustment for lapped cars, penalties or missing timings. The full-race spike on laps 22\u201325 shows why a short window can mislead. The times alone cannot isolate the effects of tyres, traffic or strategy.\n\nThe project definitions passed schema checks. Visual rendering in Power BI Desktop remains unverified. The browser chart is a separate implementation of the same analysis.\n",
+  "imola/Imola.SemanticModel/model.bim": "{\n  \"name\": \"Imola\",\n  \"compatibilityLevel\": 1601,\n  \"model\": {\n    \"culture\": \"en-US\",\n    \"defaultPowerBIDataSourceVersion\": \"powerBI_V3\",\n    \"tables\": [\n      {\n        \"name\": \"Timing\",\n        \"columns\": [\n          {\n            \"name\": \"Lap\",\n            \"sourceColumn\": \"Lap\",\n            \"dataType\": \"int64\",\n            \"summarizeBy\": \"none\"\n          },\n          {\n            \"name\": \"VerMS\",\n            \"sourceColumn\": \"VerMS\",\n            \"dataType\": \"int64\",\n            \"summarizeBy\": \"none\"\n          },\n          {\n            \"name\": \"NorMS\",\n            \"sourceColumn\": \"NorMS\",\n            \"dataType\": \"int64\",\n            \"summarizeBy\": \"none\"\n          },\n          {\n            \"name\": \"Phase\",\n            \"sourceColumn\": \"Phase\",\n            \"dataType\": \"string\",\n            \"summarizeBy\": \"none\"\n          }\n        ],\n        \"measures\": [\n          {\n            \"name\": \"Gap at line (s)\",\n            \"expression\": \"VAR LastLap = MAX('Timing'[Lap])\\nRETURN DIVIDE(CALCULATE(SUM('Timing'[NorMS]) - SUM('Timing'[VerMS]), FILTER(ALL('Timing'), 'Timing'[Lap] <= LastLap)), 1000)\",\n            \"formatString\": \"0.000\"\n          },\n          {\n            \"name\": \"Norris gain (s)\",\n            \"expression\": \"DIVIDE(SUM('Timing'[VerMS]) - SUM('Timing'[NorMS]), 1000)\",\n            \"formatString\": \"0.000\"\n          },\n          {\n            \"name\": \"Laps faster\",\n            \"expression\": \"COUNTROWS(FILTER('Timing', 'Timing'[NorMS] < 'Timing'[VerMS])) + 0\",\n            \"formatString\": \"0\"\n          },\n          {\n            \"name\": \"Norris pace (s)\",\n            \"expression\": \"DIVIDE(AVERAGE('Timing'[NorMS]), 1000)\",\n            \"formatString\": \"0.000\"\n          },\n          {\n            \"name\": \"Verstappen pace (s)\",\n            \"expression\": \"DIVIDE(AVERAGE('Timing'[VerMS]), 1000)\",\n            \"formatString\": \"0.000\"\n          }\n        ],\n        \"partitions\": [\n          {\n            \"name\": \"Timing\",\n            \"mode\": \"import\",\n            \"source\": {\n              \"type\": \"m\",\n              \"expression\": [\n                \"let\",\n                \"  Source = #table(type table [Lap=Int64.Type, VerMS=Int64.Type, NorMS=Int64.Type], {\",\n                \"    {1, 82881, 83764},\",\n                \"    {2, 80596, 80673},\",\n                \"    {3, 80872, 80884},\",\n                \"    {4, 80671, 81205},\",\n                \"    {5, 80734, 81046},\",\n                \"    {6, 80868, 80909},\",\n                \"    {7, 80868, 80923},\",\n                \"    {8, 80762, 80997},\",\n                \"    {9, 80543, 81052},\",\n                \"    {10, 81093, 81272},\",\n                \"    {11, 80885, 81201},\",\n                \"    {12, 81287, 81438},\",\n                \"    {13, 81073, 81735},\",\n                \"    {14, 80982, 81716},\",\n                \"    {15, 81323, 81666},\",\n                \"    {16, 81362, 81523},\",\n                \"    {17, 81328, 81565},\",\n                \"    {18, 81411, 81617},\",\n                \"    {19, 81517, 81793},\",\n                \"    {20, 81550, 81883},\",\n                \"    {21, 81608, 81855},\",\n                \"    {22, 81763, 86107},\",\n                \"    {23, 81988, 104693},\",\n                \"    {24, 86212, 80468},\",\n                \"    {25, 103602, 80977},\",\n                \"    {26, 80482, 80899},\",\n                \"    {27, 80943, 81029},\",\n                \"    {28, 80709, 81077},\",\n                \"    {29, 80615, 80933},\",\n                \"    {30, 80571, 80720},\",\n                \"    {31, 80545, 80628},\",\n                \"    {32, 80713, 80923},\",\n                \"    {33, 81141, 80764},\",\n                \"    {34, 80760, 80776},\",\n                \"    {35, 80800, 80687},\",\n                \"    {36, 80704, 80656},\",\n                \"    {37, 80484, 80714},\",\n                \"    {38, 80366, 80458},\",\n                \"    {39, 80547, 80591},\",\n                \"    {40, 80645, 81025},\",\n                \"    {41, 80675, 81102},\",\n                \"    {42, 80832, 80828},\",\n                \"    {43, 80757, 80838},\",\n                \"    {44, 80834, 80708},\",\n                \"    {45, 81364, 80339},\",\n                \"    {46, 80700, 80546},\",\n                \"    {47, 80909, 80816},\",\n                \"    {48, 80923, 80803},\",\n                \"    {49, 80823, 80485},\",\n                \"    {50, 80817, 80039},\",\n                \"    {51, 80736, 80367},\",\n                \"    {52, 80556, 80582},\",\n                \"    {53, 80638, 80141},\",\n                \"    {54, 80918, 79994},\",\n                \"    {55, 80962, 80182},\",\n                \"    {56, 80490, 80168},\",\n                \"    {57, 80511, 80105},\",\n                \"    {58, 80513, 80555},\",\n                \"    {59, 80367, 80489},\",\n                \"    {60, 80637, 80239},\",\n                \"    {61, 80698, 80502},\",\n                \"    {62, 80753, 80564},\",\n                \"    {63, 81035, 80743}\",\n                \"  }),\",\n                \"  Period = Table.AddColumn(Source, \\\"Phase\\\", each if [Lap] <= 43 then \\\"First 43\\\" else \\\"Final 20\\\", type text)\",\n                \"in\",\n                \"  Period\"\n              ]\n            }\n          }\n        ]\n      }\n    ]\n  }\n}\n",
+  "imola/pace.py": "\"\"\"Compare cumulative times at each timing line. Run with --fetch for a new snapshot.\"\"\"\nimport json\nimport sys\nfrom pathlib import Path\nfrom urllib.request import urlopen\n\nHERE = Path(__file__).parent\nURL = \"https://api.jolpi.ca/ergast/f1/2024/7/drivers/{}/laps/?limit=100\"\nDRIVERS = (\"max_verstappen\", \"norris\")\n\n\ndef fetch(driver):\n    with urlopen(URL.format(driver), timeout=30) as response:\n        result = json.load(response)[\"MRData\"]\n    laps = result[\"RaceTable\"][\"Races\"][0][\"Laps\"]\n    if int(result[\"total\"]) != 63 or [int(row[\"number\"]) for row in laps] != list(range(1, 64)):\n        raise ValueError(\"Incomplete or out-of-order race\")\n    times = []\n    for lap in laps:\n        timing, = lap[\"Timings\"]\n        if timing[\"driverId\"] != driver:\n            raise ValueError(\"Unexpected driver\")\n        minutes, seconds = timing[\"time\"].split(\":\")\n        sec, ms = seconds.split(\".\")\n        times.append((60 * int(minutes) + int(sec)) * 1000 + int(ms.ljust(3, \"0\")))\n    return times\n\n\ndef compare(times):\n    if set(times) != set(DRIVERS) or any(len(v) != 63 for v in times.values()):\n        raise ValueError(\"Expected both finishers and every lap\")\n    gap = 0\n    rows = []\n    for lap, (leader, challenger) in enumerate(zip(*(times[d] for d in DRIVERS)), 1):\n        if min(leader, challenger) <= 0:\n            raise ValueError(\"Lap times must be positive\")\n        gap += challenger - leader\n        rows.append(dict(lap=lap, ver=leader, nor=challenger, gap=gap))\n    return rows\n\n\nif __name__ == \"__main__\":\n    source = HERE / \"times.json\"\n    if \"--fetch\" in sys.argv:\n        data = {driver: fetch(driver) for driver in DRIVERS}\n        compare(data)\n        source.write_text(json.dumps(data, indent=2) + \"\\n\")\n    rows = compare(json.loads(source.read_text()))\n    print(\"Gap in milliseconds at laps 43 and 63:\", rows[42][\"gap\"], rows[-1][\"gap\"])\n    print(\"Laps gained over final 20:\", sum(r[\"nor\"] < r[\"ver\"] for r in rows[-20:]))\n    print(\"Largest gap:\", max(rows, key=lambda r: r[\"gap\"]))\n",
+  "reconciliation/README.md": "# Daily payment reconciliation\n\n**1,430 of 1,500 distinct payment references match exactly.** The other 70 need review. The bank total is R1,913.43 above the journal total, but that net figure conceals much larger differences in opposite directions.\n\n| Category | References | Bank less journal |\n| --- | ---: | ---: |\n| Amount mismatch | 31 | +R155.00 |\n| Journal only | 18 | \u2212R9,020.97 |\n| Bank only | 13 | +R6,252.85 |\n| Duplicate key | 8 | +R4,526.55 |\n\n## Decision\n\nInvestigate the eight ambiguous references before posting adjustments. Check whether each repeated line is a duplicate import or a real second payment. Then check settlement dates on the one-sided references. A difference alone cannot establish a loss.\n\n## Implementation\n\nRun `python reconciliation/close.py` from the repository root. The [Python pipeline](close.py) generates two fictional feeds with inconsistent casing, extra whitespace, duplicates, missing lines and amount differences. It emits a JSON report with control totals and sample references by category.\n\nThe unit of analysis is a normalised reference. The code validates whole cents, rejects blank references, then sets aside every repeated key on both sides before a one-to-one full outer merge. This avoids multiplying payments during a many-to-many join. The final check recomputes both input totals across all categories, including every quarantined line.\n\nThis sample assumes one currency and a common reference namespace. Split settlements, fees and timing differences need explicit matching rules before adapting it to a real process.\n",
+  "reconciliation/close.py": "\"\"\"Reconcile two fictional payment feeds in integer cents with a full outer join.\"\"\"\nimport json\nfrom random import Random\nimport pandas as pd\n\n\ndef feeds():\n    rng = Random(19)\n    journal, bank = [], []\n    for i in range(1, 1501):\n        ref = f\"TX{i:05}\"\n        cents = rng.randrange(500, 100000)\n        if i % 113:\n            journal.append((ref, cents))\n        if i % 79:\n            bank.append((\" \" + ref.lower(), cents + (500 if i % 47 == 0 else 0)))\n        if i % 173 == 0:\n            bank.append((ref, cents))\n    return [pd.DataFrame(rows, columns=[\"reference\", \"cents\"]) for rows in (journal, bank)]\n\n\ndef clean(frame):\n    df = frame.copy()\n    df[\"reference\"] = df.reference.astype(\"string\").str.strip().str.upper()\n    if df.reference.isna().any() or df.reference.eq(\"\").any():\n        raise ValueError(\"Missing reference\")\n    if df.cents.isna().any() or not pd.api.types.is_integer_dtype(df.cents):\n        raise ValueError(\"Expected whole cents\")\n    return df\n\n\ndef reconcile(left, right):\n    a, b = clean(left), clean(right)\n    repeated = set()\n    for df in (a, b):\n        repeated.update(df.loc[df.reference.duplicated(keep=False), \"reference\"])\n    # Quarantine both sides of an ambiguous key. Never silently drop a payment.\n    single = [df[~df.reference.isin(repeated)] for df in (a, b)]\n    merged = single[0].merge(single[1], on=\"reference\", how=\"outer\", indicator=True,\n                             suffixes=(\"_journal\", \"_bank\"), validate=\"one_to_one\")\n    merged[\"status\"] = merged[\"_merge\"].map({\"left_only\": \"Journal only\",\n                                            \"right_only\": \"Bank only\", \"both\": \"Matched\"}).astype(str)\n    unequal = merged.cents_journal.ne(merged.cents_bank)\n    merged.loc[merged._merge.eq(\"both\") & unequal, \"status\"] = \"Amount mismatch\"\n    labels = dict(zip(merged.reference, merged.status))\n    labels.update(dict.fromkeys(repeated, \"Duplicate key\"))\n    if len(labels) != len(set(a.reference) | set(b.reference)):\n        raise RuntimeError(\"Reference count failed to reconcile\")\n    # Control totals include every raw line, even quarantined duplicates.\n    output = []\n    for status in (\"Matched\", \"Amount mismatch\", \"Journal only\", \"Bank only\", \"Duplicate key\"):\n        refs = sorted(k for k, v in labels.items() if v == status)\n        totals = [int(df.loc[df.reference.isin(refs), \"cents\"].sum()) for df in (a, b)]\n        output.append(dict(status=status, count=len(refs), journal=totals[0], bank=totals[1],\n                           examples=refs[:3]))\n    for df, field in ((a, \"journal\"), (b, \"bank\")):\n        if sum(row[field] for row in output) != df.cents.sum():\n            raise RuntimeError(f\"Unbalanced {field} control\")\n    return output\n\n\nif __name__ == \"__main__\":\n    print(json.dumps(reconcile(*feeds()), indent=2))\n",
+  "alerts/README.md": "# Reconstructing the fraud review queue\n\n**Which queue needs attention first at 08:00?** On the third morning, 151 cases remain open. Five are overdue. Branch has the highest overdue percentage, at 5.3%, but Card has two high-priority breaches and Mobile has one. Under the stated rule, Card comes first.\n\n## Query design\n\nEach of 900 synthetic cases has one channel and priority, plus a history of new, review, closed and sometimes reopened events. The key question is what was known at handover.\n\n1. Filter events to the cutoff before ranking them. A closure at noon must leave the same morning\u2019s queue unchanged.\n2. Use ROW_NUMBER with an event ID tie-breaker to keep the latest state per case. Include reopened cases and measure age from original opening.\n3. Join the target table, aggregate by channel and use DENSE_RANK to prioritise high-priority breaches first, then total breaches. An exact tie shares a rank.\n\nRun `python alerts/review.py` from the repository root. The [generator](review.py) creates an in-memory SQLite database and binds each cutoff to the [query](queue.sql). Times use a single clock. The first snapshot occurs 24 hours after the simulation begins.\n\n## Interpretation\n\nThe targets of four and 24 elapsed hours are illustrative. A case exactly at the target is still on time. Day two illustrates the tie-breaker. Card and Mobile each have three overdue high-priority cases, but Mobile has six total breaches to Card\u2019s three.\n\nThe data is fictional and generated with different delays by channel. Results illustrate queue management. They cannot establish fraud risk or actual service levels at any organisation.\n",
+  "alerts/queue.sql": "-- One review per case. Keep the most recent status known at the cutoff.\n-- A later correction must not change the historical queue.\nWITH ranked AS (\n  SELECT e.*,\n         ROW_NUMBER() OVER (\n           PARTITION BY case_id ORDER BY happened_at DESC, event_id DESC\n         ) AS recency\n  FROM events e\n  WHERE happened_at <= :cutoff\n), open_cases AS (\n  SELECT c.case_id, c.channel, c.priority, r.status, c.opened_at,\n         (unixepoch(:cutoff) - unixepoch(c.opened_at)) / 3600.0 AS age_hours,\n         s.target_hours\n  FROM cases c\n  JOIN ranked r ON c.case_id = r.case_id AND r.recency = 1\n  JOIN service_levels s USING (priority)\n  WHERE c.opened_at <= :cutoff AND r.status IN ('new','review','reopened')\n), queues AS (\n  SELECT channel, COUNT(*) AS pending,\n         SUM(age_hours > target_hours) AS overdue,\n         SUM(priority = 'high' AND age_hours > target_hours) AS high_overdue,\n         ROUND(MAX(age_hours), 1) AS oldest_hours\n  FROM open_cases\n  GROUP BY channel\n)\nSELECT *, ROUND(100.0 * overdue / NULLIF(pending, 0), 1) AS overdue_pct,\n       DENSE_RANK() OVER (ORDER BY high_overdue DESC, overdue DESC) AS review_order\nFROM queues\nORDER BY review_order, channel;\n",
+  "alerts/review.py": "\"\"\"Generate fictional case histories and reconstruct a historical review queue.\"\"\"\nimport json\nimport random\nimport sqlite3\nfrom datetime import datetime, timedelta\nfrom pathlib import Path\n\nHERE = Path(__file__).parent\nSTART = datetime(2025, 6, 2, 8)\nSCHEMA = \"\"\"\nCREATE TABLE service_levels (priority TEXT PRIMARY KEY, target_hours INTEGER NOT NULL);\nINSERT INTO service_levels VALUES ('high',4),('normal',24);\nCREATE TABLE cases (\n  case_id INTEGER PRIMARY KEY, channel TEXT NOT NULL,\n  priority TEXT NOT NULL REFERENCES service_levels, opened_at TEXT NOT NULL\n);\nCREATE TABLE events (\n  event_id INTEGER PRIMARY KEY, case_id INTEGER NOT NULL REFERENCES cases,\n  happened_at TEXT NOT NULL, status TEXT NOT NULL\n);\nCREATE INDEX event_history ON events(case_id, happened_at DESC, event_id DESC);\n\"\"\"\n\n\ndef sample():\n    db = sqlite3.connect(\":memory:\")\n    db.row_factory = sqlite3.Row\n    db.execute(\"PRAGMA foreign_keys = ON\")\n    db.executescript(SCHEMA)\n    rng = random.Random(36)\n    for i in range(900):\n        channel = rng.choices([\"Card\", \"Mobile\", \"Branch\"], [52, 33, 15])[0]\n        priority = \"high\" if rng.random() < .22 else \"normal\"\n        opened = START + timedelta(minutes=rng.randrange(72 * 60))\n        db.execute(\"INSERT INTO cases VALUES (?,?,?,?)\", (i, channel, priority, str(opened)))\n        delay = {\"Card\": 19, \"Mobile\": 32, \"Branch\": 26}[channel]\n        minutes = rng.randint(15, delay * 60)\n        if priority == \"high\":\n            minutes //= 3\n        events = [(0, \"new\"), (minutes // 2, \"review\"), (minutes, \"closed\")]\n        if rng.random() < .08:\n            events.extend([(minutes+60, \"reopened\"), (minutes+420, \"closed\")])\n        db.executemany(\"INSERT INTO events(case_id,happened_at,status) VALUES (?,?,?)\",\n                       [(i, str(opened + timedelta(minutes=m)), s) for m, s in events])\n    return db\n\n\ndef queue(db, cutoff):\n    query = (HERE / \"queue.sql\").read_text()\n    return [dict(r) for r in db.execute(query, {\"cutoff\": str(cutoff)})]\n\n\ndef run():\n    db = sample()\n    result = {str(hour): queue(db, START + timedelta(hours=hour))\n              for hour in (24, 48, 72)}\n    db.close()\n    return result\n\n\nif __name__ == \"__main__\":\n    print(json.dumps(run(), indent=2))\n\n"
+};
+</script>
+<script>const $ = id => document.getElementById(id);
+function choose(group, update) {
+  const buttons = [...$(group).querySelectorAll("button")];
+  for (const button of buttons) {
+    button.onclick = () => {
+      buttons.forEach(b => b.setAttribute("aria-pressed", b === button));
+      update(+button.dataset.n);
+    };
+  }
+  update(+buttons.find(b => b.getAttribute("aria-pressed") === "true").dataset.n);
+}
+
+const lap = $("lap");
+function plot() {
+  const start = +lap.min, current = +lap.value, row = data.race[current-1];
+  const ceiling = start === 43 ? 8 : 36;
+  const x = n => 38 + (n-start)*504/(63-start);
+  const y = ms => 160 - ms*144/(ceiling*1000);
+  const points = data.race.slice(start-1).map(d => x(d.lap)+","+y(d.gap)).join(" ");
+  const ticks = start === 43 ? [43,48,53,58,63] : [1,10,20,30,40,50,63];
+  const px = x(current), py = y(row.gap);
+  $("plot").innerHTML = `
+    <defs><linearGradient id="fill" x2="0" y2="1"><stop stop-color="#ff795f" stop-opacity=".34"/><stop offset="100%" stop-color="#ff795f" stop-opacity=".01"/></linearGradient></defs>
+    <g fill="#c4d1db" font-family="Consolas, monospace" font-size="14">
+    ${[0,1,2,3,4].map(i=>`<path d="M38 ${160-i*36}h504" stroke="#395062" stroke-dasharray="4 4"/><text x="23" y="${165-i*36}" text-anchor="end">${i*ceiling/4}</text>`).join("")}
+    ${ticks.map(n=>`<text x="${x(n)}" y="185" text-anchor="middle">${n}</text>`).join("")}
+    </g>
+    <polygon points="38,160 ${points} 542,160" fill="url(#fill)"/>
+    <polyline points="${points}" fill="none" stroke="#ff795f" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M${px} 12V160" stroke="#fff" stroke-opacity=".64" stroke-dasharray="3 4"/>
+    <circle cx="${px}" cy="${py}" r="6" fill="#ff795f" stroke="#fff" stroke-width="2"/>`;
+  $("gap").textContent = (row.gap/1000).toFixed(3) + " s";
+  $("laplabel").textContent = "Lap " + current;
+  $("timing").textContent = "Norris on lap " + current;
+  const delta = row.ver-row.nor;
+  $("gain").textContent = (Math.abs(delta)/1000).toFixed(3) + " s " + (delta>0?"faster":delta<0?"slower":"level");
+  lap.setAttribute("aria-valuetext", "Lap "+current+", gap "+$("gap").textContent);
+}
+choose("window", n => { lap.min = n; plot(); });
+lap.oninput = plot;
+$("plot").onclick = e => {
+  const bounds = $("plot").getBoundingClientRect();
+  lap.value = +lap.min + ((e.clientX-bounds.left)*560/bounds.width-38)/504*(63-lap.min);
+  plot();
+};
+
+const money = cents => new Intl.NumberFormat("en-ZA",{style:"currency",currency:"ZAR"}).format(cents/100);
+const exceptions = data.close.slice(1);
+$("matched").textContent = (100*data.close[0].count/data.close.reduce((t,r)=>t+r.count,0)).toFixed(1)+"%";
+$("net").textContent = money(data.close.reduce((t,r)=>t+r.bank-r.journal,0));
+const maxCount = Math.max(...exceptions.map(r=>r.count));
+$("categories").innerHTML = exceptions.map((r,i)=>`<button data-n="${i}" aria-pressed="${i===0}">${r.status}<span><em style="width:${100*r.count/maxCount}%"></em></span><b>${r.count}</b></button>`).join("");
+choose("categories", i => {
+  const r = exceptions[i];
+  $("examples").innerHTML = "Sample IDs · "+r.examples.join(" / ")+"<br>Group difference · "+money(r.bank-r.journal);
+});
+choose("day", h => {
+  const rows = data.alerts[h];
+  $("queue").innerHTML = rows.map(r=>`<tr><td>${r.channel}</td><td>${r.pending}</td><td>${r.overdue}</td><td>${r.overdue_pct.toFixed(1)}%</td><td>${r.high_overdue}</td></tr>`).join("");
+  $("first").textContent = "Review "+rows[0].channel+" first. "+rows[0].high_overdue+" high-priority cases are overdue.";
+});
+
+const reader = document.querySelector("dialog");
+$("dismiss").onclick = () => reader.close();
+function appendText(tag, text) {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  $("document").append(element);
+  return element;
+}
+function articleText(text) {
+  for (let line of text.split("\n")) {
+    if (!line || line.startsWith("| ---")) continue;
+    const tag = line.startsWith("# ") ? "h3" : line.startsWith("## ") ? "h4" : line.startsWith("|") ? "pre" : "p";
+    const block = appendText(tag, "");
+    line = line.replace(/^#+ /, "").replaceAll("**","").replaceAll(String.fromCharCode(96),"");
+    for (const part of line.split(/(\[[^\]]+\]\([^)]+\))/)) {
+      const match = part.match(/^\[(.+)\]\((.+)\)$/);
+      if (match && match[2].startsWith("https://")) {
+        const link = document.createElement("a");
+        link.href = match[2];
+        link.textContent = match[1];
+        block.append(link);
+      } else block.append(match ? match[1] : part);
+    }
+  }
+}
+for (const anchor of document.querySelectorAll(".links a")) {
+  const path = anchor.getAttribute("href").replace("https://onbrandza.github.io/","");
+  anchor.onclick = event => {
+    if (event.ctrlKey || event.metaKey || !sources[path]) return;
+    event.preventDefault();
+    $("document").replaceChildren();
+    $("docname").textContent = path.split("/").at(-1);
+    $("download").href = URL.createObjectURL(new Blob([sources[path]], {type:"text/plain"}));
+    $("download").download = path.split("/").at(-1);
+    if (path.endsWith(".md")) articleText(sources[path]);
+    else if (path.endsWith(".bim")) {
+      const table = JSON.parse(sources[path]).model.tables[0];
+      appendText("h3","DAX measures");
+      for (const m of table.measures) {
+        appendText("h4",m.name);
+        appendText("pre",m.expression);
+      }
+      appendText("h3","Power Query");
+      appendText("pre",table.partitions[0].source.expression.join("\n"));
+    } else appendText("pre",sources[path]);
+    reader.showModal();
+    reader.scrollTop = 0;
+  };
+}
+</script></body></html>
