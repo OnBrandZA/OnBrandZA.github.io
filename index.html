@@ -23,9 +23,35 @@
 <div class="bio"><p>I automate recurring reports, investigate discrepancies and build dashboards. I’m especially interested in banking operations and motorsport.</p>
 <div class="stack">Python &nbsp; · &nbsp; SQL &nbsp; · &nbsp; Power BI &nbsp; · &nbsp; Excel</div></div>
 </section>
-<div class="rule" id="projects"><h2>Selected projects</h2><span>01 — 03</span></div>
+<div class="rule" id="projects"><h2>Selected projects</h2><span>01 — 04</span></div>
+<article id="pitwall">
+<div class="copy"><div class="eyebrow"><strong>01</strong> Python &nbsp; / &nbsp; Power BI &nbsp; / &nbsp; HTML</div>
+<h3>Pitwall</h3>
+<p>Who carries the most speed through fast corners in Q3?</p>
+<p>Compare teammates lap by lap across <b>47 Grands Prix</b>, then see how the whole field ranks for corner speed and tyre management.</p>
+<p class="note">The Q3 ranking requires five measured sessions and ten race starts. Smaller samples carry less weight.</p>
+<div class="links"><a href="https://onbrandza.github.io/Pitwall/">Open dashboard ↗</a><a href="https://github.com/OnBrandZA/Pitwall">GitHub ↗</a></div></div>
+<div class="panel race">
+<div class="bar"><span>Q3 · High-speed corners</span><div class="switch" aria-label="Pitwall season" role="group" id="pitYears"><button aria-pressed="true">2026</button><button aria-pressed="false">2025</button></div></div>
+<div id="pitRanks" aria-live="polite"></div>
+<div class="foot"><span>Weighted speed vs field median</span><span>km/h</span></div>
+</div>
+<script>
+(()=>{
+ const seasons={2026:[['Antonelli',21,0.962],['Russell',22,0.690],['Norris',21,0.412]],2025:[['Norris',23,1.403],['Piastri',23,1.188],['Leclerc',22,0.765]]};
+ const buttons=document.querySelectorAll('#pitYears button');
+ function show(active){
+  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===active)));
+  document.getElementById('pitRanks').innerHTML=seasons[active.textContent].map(([name,n,v],i)=>
+   '<div style="margin-top:22px"><div style="display:flex;justify-content:space-between;gap:6px;align-items:baseline"><span>'+(i+1)+' · '+name+'</span><small>'+n+' Q3</small><b>+'+v.toFixed(3)+'</b></div><div style="height:6px;margin-top:8px;background:#ffffff19;border-radius:4px"><div style="border-radius:4px;height:100%;background:'+(i?'#91cbe5':'#ff795f')+';width:'+v/1.5*100+'%"></div></div></div>').join('');
+ }
+ buttons.forEach(b=>b.onclick=()=>show(b));
+ show(buttons[0]);
+})();
+</script>
+</article>
 <article id="imola">
-<div class="copy"><div class="eyebrow"><strong>01</strong> Power BI &nbsp; / &nbsp; Python</div>
+<div class="copy"><div class="eyebrow"><strong>02</strong> Power BI &nbsp; / &nbsp; Python</div>
 <h3>The chase at Imola</h3>
 <p>How close did Lando Norris come to catching Max Verstappen at the 2024 Emilia Romagna Grand Prix?</p>
 <p>Norris was faster on <b>17 of the last 20 laps</b>. He gained 6.817 seconds, but Verstappen still crossed the line 0.725 seconds ahead.</p>
@@ -39,7 +65,7 @@
 <div class="foot"><span>Timing data · <a href="https://api.jolpi.ca/ergast/f1/2024/7/laps/">Jolpica F1 ↗</a></span><span>Seconds behind</span></div>
 </div></article>
 <article id="payments">
-<div class="copy"><div class="eyebrow"><strong>02</strong> Python &nbsp; / &nbsp; pandas</div>
+<div class="copy"><div class="eyebrow"><strong>03</strong> Python &nbsp; / &nbsp; pandas</div>
 <h3>Balancing the books</h3>
 <p>Which payments still need a human check before the daily close?</p>
 <p>Of 1,500 references, <b>70 need review</b>. Eight appear more than once. Separating those first prevents a join from multiplying amounts.</p>
@@ -50,7 +76,7 @@
 <div id="categories"></div><div id="examples" aria-live="polite"></div>
 </div></article>
 <article id="reviews">
-<div class="copy"><div class="eyebrow"><strong>03</strong> SQL &nbsp; / &nbsp; SQLite</div>
+<div class="copy"><div class="eyebrow"><strong>04</strong> SQL &nbsp; / &nbsp; SQLite</div>
 <h3>Which queue comes first?</h3>
 <p>A fraud review team has 900 cases moving between statuses. Where should it focus at each morning handover?</p>
 <p>On day three, Branch has the highest overdue rate. <b>Card takes priority</b> because it has two overdue high-priority cases. Branch has none.</p>
@@ -63,5 +89,5 @@
 </div></article>
 </main>
 <dialog aria-labelledby="docname"><div class="bar"><span id="docname"></span><button id="dismiss">Close ×</button></div><div id="document"></div><a id="download" download>Download source ↓</a></dialog>
-<footer><div class="frame"><b>Brandon Kruger</b><span>Independent projects · Built with AI assistance</span><a href="Projects.zip">Download all projects ↓</a></div></footer>
+<footer><div class="frame"><b>Brandon Kruger</b><span>Independent projects · Built with AI assistance</span><a href="Projects.zip">Download projects 02–04 ↓</a></div></footer>
 </body></html>
